@@ -196,3 +196,48 @@ addEventListener('hashchange',route); route();
 
 document.addEventListener('click',e=>{ const a=e.target.closest('[data-sup]'); if(a) setTimeout(()=>showSup(a.dataset.sup),0); });
 }
+
+/* ---- WhatsApp demo chatbot ---- */
+(function(){
+  const NUM='923144557551', WAP='M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z';
+  const box=document.getElementById('waBox'), fab=document.getElementById('waFab'), body=document.getElementById('waBody'), tip=document.getElementById('waTip');
+  const waLink=t=>'https://wa.me/'+NUM+'?text='+encodeURIComponent(t||'Hi Excellent Fans, I would like to know more about your ceiling fans.');
+  const now=()=>new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  const CHIPS=['View fans','Find a dealer','Prices','Warranty','Contact us'];
+  let started=false;
+  const R={
+    hi:{t:'Assalam o Alaikum! 👋 Welcome to Excellent Fans.\nHow can we help you today?',c:CHIPS},
+    fans:{t:'Here are our ceiling fans:\n\n• Classic range: Ivory · Gold Trim, Ivory · Silver Ring, Ivory · Wood Grille\n• Designer range: Eclipse, Aero, Vivo, Orion, Luxe, Breeze\n\n<a href="#collection" data-close>See the full collection →</a>',c:['Prices','Find a dealer']},
+    dealer:{t:'Our head office:\n📍 Eid Gah Road, Faizabad, Gujrat 50700\n📞 0314 4557551\n\n<a href="#dealers" data-close>Open the dealer map →</a>',c:['Contact us','View fans']},
+    price:{t:'Prices depend on the model, size and finish. Send us the fan you like on WhatsApp and our team will share the latest price.',wa:'Hi Excellent Fans, please share the latest prices of your ceiling fans.',c:['View fans']},
+    warranty:{t:'Warranty, installation and care details are on our Support page.\n\n<a href="#support" data-close>Open Support →</a>',c:['Contact us']},
+    contact:{t:'You can reach us any time:\n📞 0314 4557551\n📍 Eid Gah Road, Faizabad, Gujrat 50700\n\nTap below to chat with our team on WhatsApp.',wa:'',c:['Find a dealer']},
+    thanks:{t:'You are welcome! 😊 Anything else we can help with?',c:CHIPS},
+    other:{t:'Thanks for your message! Our team will answer this on WhatsApp.',wa:null,c:CHIPS}
+  };
+  function pick(q){ q=q.toLowerCase();
+    if(/(^|\b)(hi|hello|hey|salam|aoa|assalam)/.test(q)) return 'hi';
+    if(/price|rate|cost|kitn|qeemat|qimat|rs\b|pkr/.test(q)) return 'price';
+    if(/dealer|shop|store|address|location|kahan|where|map/.test(q)) return 'dealer';
+    if(/warrant|guarantee|install|repair|service|care/.test(q)) return 'warranty';
+    if(/contact|phone|number|call|whatsapp|talk/.test(q)) return 'contact';
+    if(/fan|pankh|model|collection|eclipse|aero|vivo|orion|luxe|breeze|ivory|classic|view/.test(q)) return 'fans';
+    if(/thank|shukri|thx/.test(q)) return 'thanks';
+    return 'other'; }
+  function add(html,who){ const m=document.createElement('div'); m.className='wa-m '+who; m.innerHTML=html+'<time>'+now()+'</time>'; body.appendChild(m); body.scrollTop=body.scrollHeight; }
+  function chips(list){ const w=document.createElement('div'); w.className='wa-chips'; list.forEach(c=>{ const b=document.createElement('button'); b.type='button'; b.textContent=c; b.onclick=()=>{ w.remove(); send(c); }; w.appendChild(b); }); body.appendChild(w); body.scrollTop=body.scrollHeight; }
+  function cta(text){ const a=document.createElement('a'); a.className='wa-cta'; a.href=waLink(text); a.target='_blank'; a.rel='noopener'; a.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="'+WAP+'"/></svg>Continue on WhatsApp'; body.appendChild(a); body.scrollTop=body.scrollHeight; }
+  function reply(key,q){ const r=R[key]; const t=document.createElement('div'); t.className='wa-typing'; t.innerHTML='<i></i><i></i><i></i>'; body.appendChild(t); body.scrollTop=body.scrollHeight;
+    document.getElementById('waStatus').textContent='typing…';
+    setTimeout(()=>{ t.remove(); document.getElementById('waStatus').textContent='online · usually replies instantly'; add(r.t,'bot');
+      if('wa' in r) cta(r.wa===null?'Hi Excellent Fans, '+q:r.wa); if(r.c) chips(r.c); }, matchMedia('(prefers-reduced-motion: reduce)').matches?200:900); }
+  function esc(s){ return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function send(q){ q=q.trim(); if(!q) return; body.querySelectorAll('.wa-chips').forEach(c=>c.remove()); add(esc(q),'me'); reply(pick(q),q); }
+  function open(o){ box.hidden=!o; fab.setAttribute('aria-expanded',o); tip.classList.add('hide'); document.getElementById('waBadge').style.display='none';
+    if(o&&!started){ started=true; reply('hi',''); } if(o) setTimeout(()=>document.getElementById('waText').focus({preventScroll:true}),300); }
+  fab.onclick=()=>open(box.hidden); document.getElementById('waClose').onclick=()=>open(false);
+  document.getElementById('waForm').onsubmit=e=>{ e.preventDefault(); const i=document.getElementById('waText'); send(i.value); i.value=''; };
+  body.addEventListener('click',e=>{ if(e.target.closest('[data-close]')) open(false); });
+  addEventListener('keydown',e=>{ if(e.key==='Escape'&&!box.hidden) open(false); });
+  setTimeout(()=>tip.classList.add('hide'),9000);
+})();
